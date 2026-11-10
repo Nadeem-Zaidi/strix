@@ -116,10 +116,6 @@
     border-color: rgba(71, 85, 105, 0.4);
 }
 
-:where(:root[data-theme="slate"]) .agent-mark {
-    filter: drop-shadow(0 2px 4px rgba(51, 65, 85, 0.25));
-}
-
 :where(:root[data-theme="slate"]) .ai-icon {
     background: linear-gradient(135deg, #64748b 0%, #334155 100%);
     box-shadow: 0 10px 24px -6px rgba(51, 65, 85, 0.45);

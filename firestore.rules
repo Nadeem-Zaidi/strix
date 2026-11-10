@@ -13,6 +13,7 @@ service cloud.firestore {
     // looks them up once by email to move them; allow reading only your own.
     match /users/{docId} {
       allow read: if request.auth != null
+                  && request.auth.token.email_verified == true
                   && resource.data.email == request.auth.token.email;
     }
 

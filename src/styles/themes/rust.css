@@ -115,10 +115,6 @@
     border-color: rgba(183, 65, 14, 0.4);
 }
 
-:where(:root[data-theme="rust"]) .agent-mark {
-    filter: drop-shadow(0 2px 4px rgba(154, 55, 12, 0.25));
-}
-
 :where(:root[data-theme="rust"]) .ai-icon {
     background: linear-gradient(135deg, #d0602e 0%, #9a370c 100%);
     box-shadow: 0 10px 24px -6px rgba(154, 55, 12, 0.45);

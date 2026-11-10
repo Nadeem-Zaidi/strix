@@ -3,12 +3,7 @@
    Page header, buttons, inputs, fields, switch, segmented control, chips and modal — used by every feature (see shared/ui/ui.tsx).
    ═══════════════════════════════════════════════════════════════════ */
 
-.owl-mark__line {
-    stroke: currentColor;
-    fill: none;
-    stroke-linejoin: round;
-}
-
+.owl-mark__body,
 .owl-mark__pupil {
     fill: currentColor;
 }

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { api, type LLMProviderOption } from "@/features/chat/api/chat_api";
 import { MODELS_CHANGED } from "@/features/settings/api/settings_api";
+import { SHOW_MARKETPLACE } from "@/shared/lib/features";
+
+// The "Marketplace · credits" group (backend model_registry.ts).
+const MARKET_PROVIDER = "market";
 
 const STORAGE_KEY = "llm_selection";
 
@@ -35,6 +39,8 @@ export function useLLMProvider() {
     api.getProviders()
       .then(({ providers, defaultProvider }) => {
         if (cancelled) return;
+        // Marketplace models are hidden while the marketplace is switched off.
+        providers = SHOW_MARKETPLACE ? providers : providers.filter((p) => p.id !== MARKET_PROVIDER);
         setProviders(providers);
 
         // A saved pick can go stale if that key or model was removed from the backend config.

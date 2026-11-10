@@ -441,51 +441,201 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    color: var(--text-sec);
-    margin-left: 0;
 }
 
-.model_selector__select {
-    appearance: none;
-    -webkit-appearance: none;
-    font: 500 12.5px var(--font);
-    border: 1px solid var(--border);
+.model_selector__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    height: 34px;
+    padding: 0 10px 0 12px;
+    border: 1px solid transparent;
     border-radius: 999px;
+    background: transparent;
+    font: 500 13px var(--font);
+    color: var(--text-sec);
     cursor: pointer;
     transition: background var(--speed), color var(--speed), border-color var(--speed);
-    height: 34px;
-    padding: 0 28px 0 12px;
-    font-size: 13px;
-    border-color: transparent;
-    background: transparent;
-    color: var(--text-sec);
 }
 
-.model_selector__select:hover:not(:disabled) {
+.model_selector__trigger:hover:not(:disabled),
+.model_selector__trigger.is_open {
     color: var(--text-pri);
     background: var(--bg-hover);
 }
 
-.model_selector__select:focus-visible {
+.model_selector__trigger:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
 
-/* single provider: plain label, no chevron padding */
-.model_selector__select:disabled {
+/* Only one model: a plain label. */
+.model_selector__trigger:disabled {
     cursor: default;
-    opacity: 1;
     color: var(--text-ter);
 }
 
-.model_selector:not(:has(.model_selector__chevron)) .model_selector__select {
-    padding-right: 11px;
+.model_selector__value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .model_selector__chevron {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.model_selector__trigger.is_open .model_selector__chevron {
+    transform: rotate(180deg);
+}
+
+.model_selector__badge {
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* Opens upward from the composer at the bottom of a chat… */
+.model_selector__popover {
     position: absolute;
-    right: 9px;
-    pointer-events: none;
+    bottom: calc(100% + 10px);
+    left: -4px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    max-height: min(380px, 60vh);
+    padding: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    animation: popIn 0.14s ease-out both;
+    transform-origin: bottom left;
+}
+
+/* …and downward on the home screen, where the composer is centered. */
+.chat_input_wrapper.centered .model_selector__popover {
+    bottom: auto;
+    top: calc(100% + 10px);
+    transform-origin: top left;
+}
+
+.model_selector__filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text-ter);
+}
+
+.model_selector__filter:focus-within {
+    border-color: var(--accent);
+}
+
+.model_selector__filter input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text-pri);
+}
+
+.model_selector__list {
+    overflow-y: auto;
+    outline: none;
+}
+
+.model_selector__group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-ter);
+}
+
+.model_selector__group:first-child,
+.model_selector__list > div:first-child .model_selector__group {
+    padding-top: 4px;
+}
+
+.model_selector__group .model_selector__badge {
+    text-transform: none;
+    letter-spacing: 0.02em;
+}
+
+.model_selector__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    color: var(--text-pri);
+    cursor: pointer;
+}
+
+.model_selector__option.is_active {
+    background: var(--bg-hover);
+}
+
+.model_selector__option.is_selected {
+    font-weight: 600;
+}
+
+.model_selector__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.model_selector__check {
+    flex-shrink: 0;
+    color: var(--accent);
+}
+
+.model_selector__empty {
+    padding: 14px 10px;
+    font-size: 13px;
+    color: var(--text-ter);
+    text-align: center;
+}
+
+.model_selector__browse {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: none;
+    border-top: 1px solid var(--border-soft);
+    border-radius: 0 0 9px 9px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: var(--accent);
+    text-align: left;
+    cursor: pointer;
+}
+
+.model_selector__browse:hover {
+    background: var(--bg-hover);
 }
 
 /* ── Composer ────────────────────────────────────── */

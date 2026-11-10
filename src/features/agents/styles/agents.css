@@ -1382,7 +1382,33 @@
     height: 1.15em;
     flex-shrink: 0;
     vertical-align: -0.2em;
-    filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.22));
+}
+
+/* Soft tint of the theme colour; the robot in the full colour. Dark pages get
+   a stronger tint and a lighter robot so it still reads. */
+.agent-mark__tile {
+    fill: color-mix(in srgb, var(--bot-3) 13%, transparent);
+}
+
+.agent-mark__eyes {
+    fill: var(--bot-3);
+}
+
+.agent-mark__line {
+    fill: none;
+    stroke: var(--bot-3);
+}
+
+:root[data-theme="dark"] .agent-mark__tile {
+    fill: color-mix(in srgb, var(--bot-3) 32%, transparent);
+}
+
+:root[data-theme="dark"] .agent-mark__eyes {
+    fill: color-mix(in srgb, var(--bot-3) 45%, white);
+}
+
+:root[data-theme="dark"] .agent-mark__line {
+    stroke: color-mix(in srgb, var(--bot-3) 45%, white);
 }
 
 .ag_card__icon:has(> .agent-mark),

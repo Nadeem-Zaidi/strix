@@ -159,7 +159,7 @@
 
 /* Explicit hover (same colour as the global scrollbar hover in base.css). */
 .sidebar_chat_section::-webkit-scrollbar-thumb:hover {
-    background: #b8b8c0;
+    background: var(--border-strong);
 }
 
 .chat_section_label {
@@ -170,9 +170,9 @@
     transition: opacity var(--speed) ease,
         max-height var(--speed) ease,
         padding var(--speed) ease;
-    text-transform: none;
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
     font-weight: 600;
     color: var(--text-ter);
     padding: 14px 10px 6px;
@@ -1057,4 +1057,56 @@ body.is_resizing_sidebar iframe {
 /* Quick clicks on More/Less shouldn't select its text. */
 .menu_item--more {
     user-select: none;
+}
+
+/* ── Polish: clearer current page, grouped "More", divider above Recents ── */
+.menu_item--active {
+    font-weight: 600;
+}
+
+.menu_item--active .menu_icon {
+    color: var(--accent);
+}
+
+/* A hairline between the pages and the chat list. */
+.sidebar .menu::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin: 8px 7px 0;
+    background: var(--border-soft);
+}
+
+/* "Build" / "Connect" inside More; folds away with the rail. */
+.menu_group_label {
+    padding: 10px 7px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-ter);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity var(--speed) ease;
+}
+
+.sidebar.collapsed .menu_group_label {
+    opacity: 0;
+    height: 0;
+    padding: 0;
+}
+
+/* Account menu: grouped, slightly tighter rows. */
+.account_menu button {
+    padding: 7px 10px;
+    font-size: 13.5px;
+}
+
+.account_menu__label {
+    padding: 6px 10px 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-ter);
 }

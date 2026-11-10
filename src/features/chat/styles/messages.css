@@ -240,12 +240,6 @@
     animation: owlBreathe 1.8s ease-in-out infinite;
 }
 
-.thinking-owl__line {
-    stroke: currentColor;
-    fill: none;
-    stroke-linejoin: round;
-}
-
 .thinking-owl__pupil {
     fill: currentColor;
     transform-box: fill-box;

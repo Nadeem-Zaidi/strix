@@ -157,10 +157,6 @@
     border-color: rgba(42, 116, 168, 0.45);
 }
 
-:where(:root[data-theme="sky"]) .agent-mark {
-    filter: drop-shadow(0 2px 4px rgba(42, 116, 168, 0.25));
-}
-
 :where(:root[data-theme="sky"]) .ai-icon {
     background: linear-gradient(135deg, #59a5d8 0%, #2a74a8 100%);
     box-shadow: 0 10px 24px -6px rgba(42, 116, 168, 0.5);

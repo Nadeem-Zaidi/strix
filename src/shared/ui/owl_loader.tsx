@@ -1,42 +1,16 @@
 // Full-screen loading owl. Same markup as the splash in index.html (its
 // <style> there styles both), so the hand-off from the HTML splash to this
 // one while sign-in is checked is seamless. Keep the two in sync.
-export const OwlLoader = ({ label = "Loading Strix" }: { label?: string }) => (
+export const OwlLoader = ({ label = "Loading Owl" }: { label?: string }) => (
   <div className="owl-splash" role="status" aria-label={label}>
     <div className="owl-splash__stage">
       <div className="owl-splash__orb">
-        <svg className="owl-splash__owl" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="owl-splash-body" x1="32" y1="9" x2="32" y2="56" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stopColor="#eaf4fb" />
-                <stop offset="1" stopColor="#b9daf0" />
-              </linearGradient>
-            </defs>
-            <path className="owl-splash__branch" d="M8 59.5h48" />
-            <g className="owl-splash__bird">
-              <path className="owl-splash__feet" d="M27.5 55.5v3m3-3v3m3.5-3v3m3-3v3" />
-              <path className="owl-splash__tuft" d="M19 15 15.5 5.5l10 6ZM45 15l3.5-9.5-10 6Z" />
-              <path className="owl-splash__body" d="M32 9C19.5 9 13 18.5 13 30v7c0 12.5 8.5 19 19 19s19-6.5 19-19v-7C51 18.5 44.5 9 32 9Z" />
-              <path className="owl-splash__wing owl-splash__wing--l" d="M14.5 33c-5 6-4 15 3 19-.5-7-1-13-3-19Z" />
-              <path className="owl-splash__wing owl-splash__wing--r" d="M49.5 33c5 6 4 15-3 19 .5-7 1-13 3-19Z" />
-              <path className="owl-splash__belly" d="M25 44.5q3.5 2.6 7 0 3.5 2.6 7 0m-11.5 5q2.25 1.8 4.5 0 2.25 1.8 4.5 0" />
-              <circle className="owl-splash__disc" cx="24" cy="27.5" r="10.5" />
-              <circle className="owl-splash__disc" cx="40" cy="27.5" r="10.5" />
-              <g className="owl-splash__eyes">
-                <circle className="owl-splash__eye" cx="24" cy="27" r="7.5" />
-                <circle className="owl-splash__eye" cx="40" cy="27" r="7.5" />
-                <g className="owl-splash__pupils">
-                  <circle className="owl-splash__pupil" cx="24" cy="27" r="3.4" />
-                  <circle className="owl-splash__pupil" cx="40" cy="27" r="3.4" />
-                  <circle className="owl-splash__shine" cx="25.2" cy="25.6" r="1.1" />
-                  <circle className="owl-splash__shine" cx="41.2" cy="25.6" r="1.1" />
-                </g>
-              </g>
-              <path className="owl-splash__beak" d="M29.6 33.5 32 38.6l2.4-5.1Z" />
-            </g>
-          </svg>
+        <svg className="owl-splash__owl" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path className="owl-splash__body" fillRule="evenodd" d="M6.2 3.6 C7.6 4 8.8 4.9 9.6 5.8 C10.4 5.6 11.2 5.5 12 5.5 C12.8 5.5 13.6 5.6 14.4 5.8 C15.2 4.9 16.4 4 17.8 3.6 C18.4 5 18.5 6.6 18.1 8 C19.6 9.6 20.4 11.8 20.4 14.4 C20.4 19 16.8 22.4 12 22.4 C7.2 22.4 3.6 19 3.6 14.4 C3.6 11.8 4.4 9.6 5.9 8 C5.5 6.6 5.6 5 6.2 3.6 Z M5.85 11.2 a3.05 3.05 0 1 0 6.1 0 a3.05 3.05 0 1 0 -6.1 0 Z M12.05 11.2 a3.05 3.05 0 1 0 6.1 0 a3.05 3.05 0 1 0 -6.1 0 Z M12 13.5 C12.55 13.5 13 13.8 13 14.2 C13 14.7 12.45 15.3 12 15.6 C11.55 15.3 11 14.7 11 14.2 C11 13.8 11.45 13.5 12 13.5 Z M5.3 14.6 C5 17 5.7 19.2 7.4 20.6 C7.1 18.5 6.7 16.5 5.3 14.6 Z M18.7 14.6 C19 17 18.3 19.2 16.6 20.6 C16.9 18.5 17.3 16.5 18.7 14.6 Z M10 17.5 l0.75 0.85 l0.75 -0.85 Z M12.5 17.5 l0.75 0.85 l0.75 -0.85 Z M11.25 19.3 l0.75 0.85 l0.75 -0.85 Z" />
+              <path className="owl-splash__pupil" fillRule="evenodd" d="M7.5 11.55 a1.75 1.75 0 1 0 3.5 0 a1.75 1.75 0 1 0 -3.5 0 Z M9.35 10.85 a0.55 0.55 0 1 0 1.1 0 a0.55 0.55 0 1 0 -1.1 0 Z M13 11.55 a1.75 1.75 0 1 0 3.5 0 a1.75 1.75 0 1 0 -3.5 0 Z M14.85 10.85 a0.55 0.55 0 1 0 1.1 0 a0.55 0.55 0 1 0 -1.1 0 Z" />
+            </svg>
       </div>
-      <p className="owl-splash__name">Strix</p>
+      <p className="owl-splash__name">Owl</p>
       <div className="owl-splash__bar" />
     </div>
   </div>

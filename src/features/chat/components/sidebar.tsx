@@ -39,7 +39,7 @@ import { useAppDispatch, useAppSelector } from "@/app/store";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/shared/lib/firebase";
 import { onLiveEvent } from "@/shared/lib/live_events";
-import { logOutUser } from "@/features/auth/state/auth_slice";
+import { signOutAndReset } from "@/features/auth/api/session";
 import {
   loadSessions,
   setSessionPinned,
@@ -54,6 +54,7 @@ import { AgentAvatar } from "@/shared/ui/agent_avatar";
 import { Pin, PinOff, Search, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/shared/ui/ui";
 import { isDesktop } from "@/shared/lib/desktop";
+import { SHOW_MARKETPLACE } from "@/shared/lib/features";
 import { themeInfo, useTheme } from "@/shared/lib/theme";
 import { WhatsAppConnect } from "@/features/whatsapp/components/whatsapp_connect";
 import { TelegramConnect } from "@/features/telegram/components/telegram_connect";
@@ -318,14 +319,16 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
     dispatch(setChatMode({ windowId, chatMode: false }));
   };
 
-  const handleLogout = async () => {
+  // Signs out of Firebase, forgets this account's saved choices and reloads,
+  // so nothing of this account stays on screen or in memory.
+  const handleLogout = async (everywhere = false) => {
     closeMobileDrawer();
-    // logOutUser calls auth.signOut() AND clears the redux authentication
-    // state on success — dispatching the plain signOut() reducer instead
-    // would only clear redux, leaving the real Firebase session alive so
-    // the next refresh silently signs the user back in.
-    await dispatch(logOutUser());
-    navigate("/");
+    if (everywhere && !window.confirm("Sign out of Owl on all your devices, including this one?")) return;
+    try {
+      await signOutAndReset({ everywhere });
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Couldn't sign out. Please try again.");
+    }
   };
 
   // Live: a turn finished somewhere (WhatsApp, Telegram, a schedule, another
@@ -446,7 +449,7 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
               sidebar instead of popping in/out mid-animation. */}
           <h2 className="sidebar_brand" aria-hidden={!expanded}>
             <OwlMark size={20} />
-            Strix
+            Owl
           </h2>
           <button className="toggle_btn" onClick={toggleSideBarFunc}>
             <FontAwesomeIcon icon={faBars} />
@@ -472,7 +475,7 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
             <span>Search chats</span>
           </li>
           <li
-            className="menu_item"
+            className={`menu_item ${location.pathname.startsWith("/file_explorer") ? "menu_item--active" : ""}`}
             onClick={() => {
               closeMobileDrawer();
               navigate("/file_explorer");
@@ -518,18 +521,7 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
           </li>
           <li className={`menu_more ${showMore ? "is_open" : ""}`} id="sidebar_more_items" aria-hidden={!showMore}>
             <ul>
-              <li
-                className={`menu_item ${location.pathname.startsWith("/reminders") ? "menu_item--active" : ""}`}
-                tabIndex={showMore ? undefined : -1}
-                onClick={() => {
-                  closeMobileDrawer();
-                  navigate("/reminders");
-                }}
-              >
-                <FontAwesomeIcon icon={faBell} className="menu_icon" />
-                <span>Reminders & alerts</span>
-                <UnreadAlertsBadge />
-              </li>
+              <li className="menu_group_label" aria-hidden="true">Build</li>
               <li
                 className={`menu_item ${location.pathname.startsWith("/studio") ? "menu_item--active" : ""}`}
                 tabIndex={showMore ? undefined : -1}
@@ -563,16 +555,31 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                 <FontAwesomeIcon icon={faBookOpen} className="menu_icon" />
                 <span>Skills</span>
               </li>
+              {SHOW_MARKETPLACE && (
+                <li
+                  className={`menu_item ${location.pathname.startsWith("/models") ? "menu_item--active" : ""}`}
+                  tabIndex={showMore ? undefined : -1}
+                  onClick={() => {
+                    closeMobileDrawer();
+                    navigate("/models");
+                  }}
+                >
+                  <FontAwesomeIcon icon={faCubes} className="menu_icon" />
+                  <span>Models</span>
+                </li>
+              )}
+              <li className="menu_group_label" aria-hidden="true">Connect</li>
               <li
-                className={`menu_item ${location.pathname.startsWith("/models") ? "menu_item--active" : ""}`}
+                className={`menu_item ${location.pathname.startsWith("/reminders") ? "menu_item--active" : ""}`}
                 tabIndex={showMore ? undefined : -1}
                 onClick={() => {
                   closeMobileDrawer();
-                  navigate("/models");
+                  navigate("/reminders");
                 }}
               >
-                <FontAwesomeIcon icon={faCubes} className="menu_icon" />
-                <span>Models</span>
+                <FontAwesomeIcon icon={faBell} className="menu_icon" />
+                <span>Reminders & alerts</span>
+                <UnreadAlertsBadge />
               </li>
               <li
                 className="menu_item"
@@ -677,6 +684,8 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                   <FontAwesomeIcon icon={faDesktop} /> Auto
                 </button>
               </div>
+              <div className="account_menu__sep" />
+              <div className="account_menu__label">Account</div>
               <button type="button" role="menuitem" className={location.pathname === "/usage" ? "is_active" : ""} onClick={() => goFromMenu("/usage")}>
                 <FontAwesomeIcon icon={faChartColumn} className="account_menu__icon" /> Usage
               </button>
@@ -684,15 +693,21 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                 <FontAwesomeIcon icon={faCreditCard} className="account_menu__icon" /> Plan & billing
                 {planName && <span className="account_menu__hint">{planName}</span>}
               </button>
+              {SHOW_MARKETPLACE && (
+                <button type="button" role="menuitem" className={location.pathname === "/credits" ? "is_active" : ""} onClick={() => goFromMenu("/credits")}>
+                  <FontAwesomeIcon icon={faWallet} className="account_menu__icon" /> Credits
+                </button>
+              )}
+              <div className="account_menu__sep" />
+              <div className="account_menu__label">Settings</div>
               <button type="button" role="menuitem" className={location.pathname === "/settings/keys" ? "is_active" : ""} onClick={() => goFromMenu("/settings/keys")}>
                 <FontAwesomeIcon icon={faKey} className="account_menu__icon" /> API keys
               </button>
-              <button type="button" role="menuitem" className={location.pathname === "/credits" ? "is_active" : ""} onClick={() => goFromMenu("/credits")}>
-                <FontAwesomeIcon icon={faWallet} className="account_menu__icon" /> Credits
-              </button>
-              <button type="button" role="menuitem" className={location.pathname === "/developer" ? "is_active" : ""} onClick={() => goFromMenu("/developer")}>
-                <FontAwesomeIcon icon={faCode} className="account_menu__icon" /> Developer API
-              </button>
+              {SHOW_MARKETPLACE && (
+                <button type="button" role="menuitem" className={location.pathname === "/developer" ? "is_active" : ""} onClick={() => goFromMenu("/developer")}>
+                  <FontAwesomeIcon icon={faCode} className="account_menu__icon" /> Developer API
+                </button>
+              )}
               <button type="button" role="menuitem" className={location.pathname === "/settings/memory" ? "is_active" : ""} onClick={() => goFromMenu("/settings/memory")}>
                 <FontAwesomeIcon icon={faBrain} className="account_menu__icon" /> Memory
               </button>
@@ -706,6 +721,12 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                 <FontAwesomeIcon icon={faPalette} className="account_menu__icon" /> Appearance
               </button>
               {isOwner && (
+                <>
+                  <div className="account_menu__sep" />
+                  <div className="account_menu__label">Admin</div>
+                </>
+              )}
+              {isOwner && (
                 <button type="button" role="menuitem" className={location.pathname === "/settings/server" ? "is_active" : ""} onClick={() => goFromMenu("/settings/server")}>
                   <FontAwesomeIcon icon={faSliders} className="account_menu__icon" /> Server settings
                 </button>
@@ -715,7 +736,7 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                   <FontAwesomeIcon icon={faSackDollar} className="account_menu__icon" /> Earnings
                 </button>
               )}
-              {isOwner && (
+              {SHOW_MARKETPLACE && isOwner && (
                 <button type="button" role="menuitem" className={location.pathname === "/admin/catalog" ? "is_active" : ""} onClick={() => goFromMenu("/admin/catalog")}>
                   <FontAwesomeIcon icon={faLayerGroup} className="account_menu__icon" /> Model catalogue
                 </button>
@@ -723,6 +744,9 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
               <div className="account_menu__sep" />
               <button type="button" role="menuitem" onClick={() => { setAccountOpen(false); void handleLogout(); }}>
                 <FontAwesomeIcon icon={faRightFromBracket} className="account_menu__icon" /> Log out
+              </button>
+              <button type="button" role="menuitem" onClick={() => { setAccountOpen(false); void handleLogout(true); }}>
+                <FontAwesomeIcon icon={faRightFromBracket} className="account_menu__icon" /> Log out of all devices
               </button>
             </div>
           )}

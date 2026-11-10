@@ -54,6 +54,7 @@ export type LLMProviderOption = {
     label: string;         // display name, e.g. "Claude"
     defaultModel: string;  // e.g. "claude-opus-5-5"
     models: { id: string; label: string }[]; // selectable models; id is sent back as `model`
+    byok?: boolean;        // the user's own API key
 };
 
 // Away message for the bot's number (self-chat mode).

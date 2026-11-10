@@ -3,6 +3,7 @@ import { UsedTools } from "@/features/chat/components/used_tools";
 import { addUsed, describeToolUse, usedForAssistantMessage, type UsedItem } from "@/features/chat/lib/tool_usage";
 import { useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { SHOW_MARKETPLACE } from "@/shared/lib/features";
 import { ArrowUp, BookOpenText, FileSpreadsheet, HardDrive, Lightbulb, Pin, PinOff, Search, Square, X, Zap } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/app/store";
 import { auth } from "@/shared/lib/firebase";
@@ -1356,7 +1357,7 @@ export const ChatPage = ({
                   value={selection}
                   onChange={setSelection}
                   disabled={isStreaming}
-                  onBrowse={() => navigate("/models")}
+                  onBrowse={SHOW_MARKETPLACE ? () => navigate("/models") : undefined}
                 />
               )}
             </div>
