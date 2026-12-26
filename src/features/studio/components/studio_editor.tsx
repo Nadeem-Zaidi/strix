@@ -201,7 +201,7 @@ export const StudioEditor = () => {
     const usedTools = new Set(plugged.flatMap((s) => (s.type === "tool" ? [s.tool] : [])));
     const position = { x: agent.position.x - 30 + plugged.length * 88, y: agent.position.y + 190 };
     const node = newStudioNode(PORT_SUB[port], position, {
-      provider: catalog?.defaultProvider,
+      provider: catalog?.defaultProvider ?? undefined,
       tool: catalog?.builtinTools.find((t) => !usedTools.has(t.id))?.id,
     });
     setNodes((ns) => [...ns, { id: node.id, type: "sub", position, data: { node }, deletable: true }]);

@@ -43,7 +43,7 @@ import { ArtifactPanel } from "@/features/artifacts/components/artifact_panel";
 import { ARTIFACT_TOOLS, parseArtifactRef, type ArtifactRef } from "@/features/artifacts/api/artifacts_api";
 import { MEMORY_TOOLS, memoryEvent, memoryEventsForAssistantMessage, type MemoryEvent } from "@/features/chat/lib/memory_events";
 import { MemoryNote } from "@/features/chat/components/memory_note";
-import { DOCUMENT_TOOLS, filesForAssistantMessage, generatedFileFrom, type GeneratedFile } from "@/features/documents/api/documents_api";
+import { DOCUMENT_TOOLS, canPreview, filesForAssistantMessage, pendingKindFor, generatedFileFrom, type GeneratedFile } from "@/features/documents/api/documents_api";
 import { GeneratedFileCard } from "@/features/documents/components/generated_file_card";
 import { DocumentViewer } from "@/features/documents/components/document_viewer";
 import { CHART_TOOL, chartFrom, chartsForAssistantMessage, type ChartSpec } from "@/features/charts/lib/chart_spec";
@@ -244,7 +244,7 @@ export const ChatPage = ({
   // they stay visible until the next message in that chat.
   const [localCommands, setLocalCommands] = useState<(LocalCommandItem & { sessionId: string })[]>([]);
   const [browserShot, setBrowserShot] = useState<string | null>(null);
-  const { providers, selection, setSelection } = useLLMProvider();
+  const { providers, selection, setSelection, problem: modelProblem } = useLLMProvider();
 
   // ── agents ──
   // /chathome?agent=<id> starts a new chat with that agent; /chathome?session=<id>
@@ -761,7 +761,7 @@ export const ChatPage = ({
           if (file) {
             s.files = [...s.files, file];
             updateBotMessage(s, s.buffer);
-            if (isVisible()) {
+            if (isVisible() && canPreview(file)) {
               setOpenArtifact(null);
               setOpenFile(file);
             }
@@ -1138,7 +1138,7 @@ export const ChatPage = ({
                       onToggle={() => toggleArtifact(a)}
                     />
                   ))}
-                  {msgFiles.map((f) => <GeneratedFileCard key={f.id} file={f} open={openFile?.id === f.id} onOpen={() => toggleFile(f)} />)}
+                  {msgFiles.map((f) => <GeneratedFileCard key={f.id} file={f} open={openFile?.id === f.id} onOpen={canPreview(f) ? () => toggleFile(f) : undefined} />)}
                   {msgMemories.length > 0 && (
                     <MemoryNote events={msgMemories} onManage={() => navigate("/settings/memory")} />
                   )}
@@ -1188,7 +1188,7 @@ export const ChatPage = ({
             ) : MEMORY_TOOLS.has(tool.name) ? null : tool.name === CHART_TOOL ? (
               tool.done ? null : <ChartSkeleton key={callId} />
             ) : DOCUMENT_TOOLS.has(tool.name) ? (
-              tool.done ? null : <GeneratedFileCard key={callId} pending kind={tool.name === "create_excel_file" ? "excel" : "word"} />
+              tool.done || !pendingKindFor(tool.name) ? null : <GeneratedFileCard key={callId} pending kind={pendingKindFor(tool.name)!} />
             ) : tool.source === "code_interpreter" ? (
               <CodeInterpreterCard
                 key={callId}
@@ -1352,13 +1352,21 @@ export const ChatPage = ({
                   <span className="agent_chip__icon"><AgentAvatar icon={agent.icon} /></span> {agent.name}
                 </span>
               ) : (
-                <ModelSelector
-                  providers={providers}
-                  value={selection}
-                  onChange={setSelection}
-                  disabled={isStreaming}
-                  onBrowse={SHOW_MARKETPLACE ? () => navigate("/models") : undefined}
-                />
+                <>
+                  <ModelSelector
+                    providers={providers}
+                    value={selection}
+                    onChange={setSelection}
+                    disabled={isStreaming}
+                    onBrowse={SHOW_MARKETPLACE ? () => navigate("/models") : undefined}
+                  />
+                  {!selection && modelProblem && (
+                    // The user's default (e.g. own keys) can't be used: say why, never switch to app models.
+                    <button type="button" className="mode_chip model_problem_chip" title={modelProblem} onClick={() => navigate("/settings/keys")}>
+                      ⚠ Set up your models
+                    </button>
+                  )}
+                </>
               )}
             </div>
 

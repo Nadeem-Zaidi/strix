@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Code2, Globe, Pencil, Plus, Trash2 } from "lucide-react";
+import { Code2, Globe, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AgentFunction, CodeFunction } from "@/features/agents/types";
 import { FunctionDialog } from "@/features/agents/components/function_dialog";
 import { CodeFunctionDialog } from "@/features/agents/components/code_function_dialog";
@@ -15,8 +15,9 @@ type Deleting = { kind: "http"; fn: AgentFunction } | { kind: "code"; fn: CodeFu
 // Functions of one provider agent. They run on this server; the provider only
 // knows their names, descriptions and parameters. Reuses the regular agents'
 // function editors with the provider-agent endpoints.
-export const NativeFunctionsModal = ({ agent, onClose, onCountsChanged }: {
+export const NativeFunctionsModal = ({ agent, doneLabel = "Done", onClose, onCountsChanged }: {
   agent: NativeAgent;
+  doneLabel?: string;
   onClose: () => void;
   onCountsChanged: (http: number, code: number) => void;
 }) => {
@@ -110,13 +111,30 @@ export const NativeFunctionsModal = ({ agent, onClose, onCountsChanged }: {
         title={`Functions · ${agent.name}`}
         subtitle={`${label} decides when to call them; they run on this server, so your secrets never leave it.`}
         onClose={onClose}
-        footer={<Button variant="ghost" onClick={onClose}>Done</Button>}
+        footer={<Button variant="ghost" onClick={onClose}>{doneLabel}</Button>}
       >
         <div className="na_fns">
           <div className="na_fns__actions">
             <Button variant="secondary" onClick={() => setEditing({ kind: "http" })}><Globe size={14} /> HTTP function</Button>
-            {data?.canWriteCode && <Button variant="secondary" onClick={() => setEditing({ kind: "code" })}><Code2 size={14} /> Python function</Button>}
+            {data?.canWriteCode
+              ? <Button variant="secondary" onClick={() => setEditing({ kind: "code" })}><Code2 size={14} /> Python function</Button>
+              : data && (
+                <Button variant="secondary" disabled title="Python functions run code on the server, so only the app owner can add them">
+                  <Code2 size={14} /> Python function
+                </Button>
+              )}
           </div>
+          {data && !data.canWriteCode && (
+            // Say why instead of hiding the option.
+            <p className="ag_muted ag_small">
+              <Lock size={12} /> Python functions are for the app owner only.{" "}
+              {!data.codeAccess?.enabled
+                ? "They're turned off: add your email to OWNER_EMAILS in the backend .env and restart it."
+                : data.codeAccess.email
+                  ? <>You're signed in as <strong>{data.codeAccess.email}</strong>, which isn't in OWNER_EMAILS (backend .env). Add it there and restart the backend.</>
+                  : "Your account has no email (phone sign-in), so it can't match OWNER_EMAILS. Sign in with the owner's email."}
+            </p>
+          )}
 
           {data === null && !error && <p className="ag_muted ag_small">Loading…</p>}
           {data && data.functions.length === 0 && data.codeFunctions.length === 0 && (

@@ -4,12 +4,16 @@ export type BuiltinTool = { id: string; label: string; description: string; desk
 // Budget for one answer; empty = the server defaults (12 tool rounds, no time/token limit).
 export type AgentLimits = { max_rounds?: number; max_minutes?: number; max_tokens?: number };
 
-export type ProviderInfo = { id: string; label: string; defaultModel: string; models: string[] };
+// byok: one of the user's own keys (its id starts with "key:"); otherwise the app's.
+export type ProviderInfo = { id: string; label: string; defaultModel: string; models: string[]; byok?: boolean };
 
 export type AgentCatalog = {
   builtinTools: BuiltinTool[];
   providers: ProviderInfo[];
-  defaultProvider: string;
+  // The viewer's default (their model-source preference); null when it can't
+  // be used right now, with defaultProblem saying why.
+  defaultProvider: string | null;
+  defaultProblem?: string | null;
   // Python code functions: on when OWNER_EMAILS is set; only owners may write them.
   codeFunctions: { enabled: boolean; canWrite: boolean; email: string | null };
   // Schedules can email their result when the server has SMTP set up.

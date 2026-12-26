@@ -1,3 +1,4 @@
+import type { ModelPreference } from "@/features/settings/api/settings_api";
 import type { DocumentContent, KnowledgeDocument, LLMFileUploadResponse, LLMMessage, MessageUsage, Session, WhatsAppLinkCode, WhatsAppStatus } from "@/shared/types";
 import { workspaceHeaders } from "@/shared/lib/workspace";
 import { BaseApi } from "@/shared/api/base_fetch";
@@ -57,6 +58,10 @@ export type LLMProviderOption = {
     byok?: boolean;        // the user's own API key
 };
 
+// A provider's name without the backend's " · your key" suffix (pickers show
+// a "Your key" badge or the App/My key switch instead).
+export const providerName = (p: { label: string; byok?: boolean }) => (p.byok ? p.label.replace(/\s*·\s*your key$/i, "") : p.label);
+
 // Away message for the bot's number (self-chat mode).
 export type WhatsAppAway = {
     available: boolean;
@@ -107,7 +112,9 @@ class Api extends BaseApi {
     }
 
     async getProviders() {
-        return await this.get<{ providers: LLMProviderOption[]; defaultProvider: string }>("/providers");
+        // defaultProvider: the user's default per their model-source preference;
+        // null with defaultProblem when it can't be used (e.g. no key turned on).
+        return await this.get<{ providers: LLMProviderOption[]; defaultProvider: string | null; defaultProblem?: string | null; preference?: ModelPreference }>("/providers");
     }
 
     async sendMessage(

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEV_SETUP_TEMPLATE } from "@/features/agents/lib/dev_setup_template";
 import { activeWorkspaceId } from "@/shared/lib/workspace";
+import { RunsOn, type RunsOnValue } from "@/shared/ui/runs_on";
+import { providerName } from "@/features/chat/api/chat_api";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Activity, ArrowLeft, CalendarClock, Check, ChevronDown, Clock, ExternalLink, FileText, Globe, Lock, MessageSquare,
@@ -256,6 +258,22 @@ const ConfigureTab = ({ isNew, agentId, form, set, catalog, documents, describe,
   };
   const modelValue = form.provider && form.model ? `${form.provider}::${form.model}` : "";
   const providerLabel = catalog.providers.find((p) => p.id === (form.provider ?? catalog.defaultProvider))?.label;
+  // "Runs on": My default / App / My key, then the model from that source.
+  const appProviders = catalog.providers.filter((p) => !p.byok);
+  const keyProviders = catalog.providers.filter((p) => p.byok);
+  const keyChoices = keyProviders.map((p) => ({ id: p.id, label: providerName(p) }));
+  // A saved choice that's no longer listed (e.g. its key was removed) shows as
+  // "My key" with nothing picked, plus a note.
+  const saved = catalog.providers.find((p) => p.id === form.provider);
+  const runsOn: RunsOnValue = !form.provider ? "default" : !saved || saved.byok ? form.provider : "app";
+  const keyGone = !!form.provider && !saved;
+  const pickRunsOn = (v: RunsOnValue) => {
+    const choose = (p?: { id: string; defaultModel: string }) => { set("provider", p?.id ?? null); set("model", p?.defaultModel ?? null); };
+    if (v === "default") return choose(undefined);
+    if (v === "app") return runsOn === "app" ? undefined : choose(appProviders[0]);
+    choose(keyProviders.find((p) => p.id === v));
+  };
+  const modelGroups = runsOn === "app" ? appProviders : keyProviders.filter((p) => p.id === runsOn);
 
   return (
     <div className="ag_configure">
@@ -338,22 +356,29 @@ const ConfigureTab = ({ isNew, agentId, form, set, catalog, documents, describe,
 
         <section className="ag_section">
           <h2 className="ag_section__title">Model</h2>
-          <select
-            className="ag_input"
-            value={modelValue}
-            onChange={(e) => {
-              const [provider, model] = e.target.value ? e.target.value.split("::") : [null, null];
-              set("provider", provider);
-              set("model", model);
-            }}
-          >
-            <option value="">Server default ({providerLabel})</option>
-            {catalog.providers.map((p) => (
-              <optgroup key={p.id} label={p.label}>
-                {p.models.map((m) => <option key={m} value={`${p.id}::${m}`}>{m}</option>)}
-              </optgroup>
-            ))}
-          </select>
+          {/* My default: whoever runs the agent uses their own default (their model-source preference). */}
+          <RunsOn value={runsOn} onChange={pickRunsOn} keys={keyChoices} appAvailable={appProviders.length > 0}
+            appBlocked={appProviders.length ? null : "You chose to use only your own keys (Settings → API keys)."}
+            defaultLabel={providerLabel ?? (catalog.defaultProblem ? "" : "the app's default")} />
+          {keyGone && <p className="ag_error ag_small">This agent's model isn't available any more (its key may have been removed or turned off). Pick App or another key.</p>}
+          {runsOn !== "default" && modelGroups.length > 0 && (
+            <select
+              className="ag_input"
+              aria-label="Model"
+              value={modelValue}
+              onChange={(e) => {
+                const [provider, model] = e.target.value.split("::");
+                set("provider", provider);
+                set("model", model);
+              }}
+            >
+              {modelGroups.map((p) => (
+                <optgroup key={p.id} label={providerName(p)}>
+                  {p.models.map((m) => <option key={m} value={`${p.id}::${m}`}>{m}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          )}
         </section>
 
         <section className="ag_section">

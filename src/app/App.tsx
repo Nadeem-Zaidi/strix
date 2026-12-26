@@ -13,6 +13,9 @@ import { PipelineEditor } from "@/features/pipelines/components/pipeline_editor"
 import { WorkflowEditor } from "@/features/pipelines/components/workflow_editor";
 import { StudioPage } from "@/features/studio/components/studio_page";
 import { StudioEditor } from "@/features/studio/components/studio_editor";
+import { AppsPage } from "@/features/apps/components/apps_page";
+import { AppEditor } from "@/features/apps/components/app_editor";
+import { AppViewer } from "@/features/apps/components/app_viewer";
 import { AutomationsPage } from "@/features/automations/components/automations_page";
 import { LocalKnowledgePage } from "@/features/local_knowledge/components/local_knowledge_page";
 import { NativeAgentsPage } from "@/features/native_agents/components/native_agents_page";
@@ -31,11 +34,15 @@ import { DeveloperPage } from "@/features/marketplace/components/developer_page"
 import { EarningsPage } from "@/features/marketplace/components/earnings_page";
 import { CatalogAdminPage } from "@/features/marketplace/components/catalog_admin_page";
 import { ServerSettingsPage } from "@/features/settings/components/server_settings_page";
+import { ModelSourceSetup } from "@/features/settings/components/model_source";
 
 // Everything except "/" needs a signed-in user with a verified phone.
+// After sign-in, users who haven't chosen where their models come from are
+// asked once (app models, credits or their own API keys).
 const Protected = () => (
   <RequireAuth>
     <Outlet />
+    <ModelSourceSetup />
   </RequireAuth>
 );
 
@@ -58,6 +65,9 @@ function App() {
           <Route path="/studio" element={<StudioPage />} />
           <Route path="/studio/new" element={<StudioEditor />} />
           <Route path="/studio/:id" element={<StudioEditor />} />
+          <Route path="/apps" element={<AppsPage />} />
+          <Route path="/apps/new" element={<AppEditor />} />
+          <Route path="/apps/:id" element={<AppEditor />} />
           <Route path="/native-agents" element={<NativeAgentsPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/usage" element={<UsagePage />} />
@@ -77,6 +87,10 @@ function App() {
           <Route path="/admin/catalog" element={<CatalogAdminPage />} />
           <Route path="/settings/server" element={<ServerSettingsPage />} />
         </Route>
+        {/* Custom apps at the address their owner chose. A new page above needs
+            its first path segment added to RESERVED in the backend's
+            core/apps/app_rules.ts, or it would hide an app with that address. */}
+        <Route path="/:slug" element={<AppViewer />} />
       </Route>
     </Routes>
   );

@@ -49,7 +49,8 @@ export abstract class BaseApi {
                 const error = await response.json();
                 // Removed from the workspace (or it was deleted): back to personal.
                 if (response.status === 403 && error?.code === "workspace_forbidden") onWorkspaceForbidden();
-                message = error.error ?? error.message ?? message;
+                // { error: "…" }, { message: "…" } or the SDK shape { error: { message } }.
+                message = (typeof error.error === "string" ? error.error : error.error?.message) ?? error.message ?? message;
             } catch {
                 message = await response.text();
             }

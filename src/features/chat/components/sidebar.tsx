@@ -30,6 +30,7 @@ import {
   faSun,
   faMoon,
   faDesktop,
+  faWindowMaximize,
 } from "@fortawesome/free-solid-svg-icons";
 import { faTelegram, faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { useSelector } from "react-redux";
@@ -249,7 +250,7 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
   const { pref: themePref, setPref: setThemePref } = useTheme();
   const lightPref = themePref !== "system" && !themeInfo(themePref).dark ? themePref : "sky";
   const themeMode = themePref === "system" ? "system" : themeInfo(themePref).dark ? "dark" : "light";
-  const onMorePage = location.pathname.startsWith("/pipelines") || location.pathname.startsWith("/studio") || location.pathname.startsWith("/reminders") || location.pathname.startsWith("/skills") || location.pathname.startsWith("/models");
+  const onMorePage = location.pathname.startsWith("/pipelines") || location.pathname.startsWith("/studio") || location.pathname.startsWith("/apps") || location.pathname.startsWith("/reminders") || location.pathname.startsWith("/skills") || location.pathname.startsWith("/models");
   const showMore = moreOpen || (onMorePage && collapsedOn !== location.pathname);
   const toggleMore = () => {
     const next = !showMore;
@@ -534,6 +535,17 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
                 <span>Agent Studio</span>
               </li>
               <li
+                className={`menu_item ${location.pathname.startsWith("/apps") ? "menu_item--active" : ""}`}
+                tabIndex={showMore ? undefined : -1}
+                onClick={() => {
+                  closeMobileDrawer();
+                  navigate("/apps");
+                }}
+              >
+                <FontAwesomeIcon icon={faWindowMaximize} className="menu_icon" />
+                <span>Apps</span>
+              </li>
+              <li
                 className={`menu_item ${location.pathname.startsWith("/pipelines") ? "menu_item--active" : ""}`}
                 tabIndex={showMore ? undefined : -1}
                 onClick={() => {
@@ -703,11 +715,9 @@ export const SideDrawer = ({ windowId = "chat-page" }: SideDrawerProps = {}) => 
               <button type="button" role="menuitem" className={location.pathname === "/settings/keys" ? "is_active" : ""} onClick={() => goFromMenu("/settings/keys")}>
                 <FontAwesomeIcon icon={faKey} className="account_menu__icon" /> API keys
               </button>
-              {SHOW_MARKETPLACE && (
-                <button type="button" role="menuitem" className={location.pathname === "/developer" ? "is_active" : ""} onClick={() => goFromMenu("/developer")}>
-                  <FontAwesomeIcon icon={faCode} className="account_menu__icon" /> Developer API
-                </button>
-              )}
+              <button type="button" role="menuitem" className={location.pathname === "/developer" ? "is_active" : ""} onClick={() => goFromMenu("/developer")}>
+                <FontAwesomeIcon icon={faCode} className="account_menu__icon" /> Developer API
+              </button>
               <button type="button" role="menuitem" className={location.pathname === "/settings/memory" ? "is_active" : ""} onClick={() => goFromMenu("/settings/memory")}>
                 <FontAwesomeIcon icon={faBrain} className="account_menu__icon" /> Memory
               </button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
-import type { LLMProviderOption } from "@/features/chat/api/chat_api";
+import { providerName, type LLMProviderOption } from "@/features/chat/api/chat_api";
 import type { LLMSelection } from "@/features/chat/hooks/use_llm_provider";
 
 type ModelSelectorProps = {
@@ -15,8 +15,7 @@ type ModelSelectorProps = {
 // With this many models a filter box appears at the top.
 const FILTER_FROM = 8;
 
-// "DeepSeek · your key" → "DeepSeek"; the badge says "your key" instead.
-const groupName = (p: LLMProviderOption) => (p.byok ? p.label.replace(/\s*·\s*your key$/i, "") : p.label);
+const groupName = providerName;
 
 // The composer's model picker: a pill that opens a grouped menu, one group per
 // provider (the server's models, then the user's own keys).
@@ -35,9 +34,12 @@ export const ModelSelector = ({ providers, value, onChange, disabled, onBrowse }
 
   // What's shown (filtered by the box), and the same as one flat list for the arrow keys.
   const q = query.trim().toLowerCase();
+  // App models first, then the user's own keys, each under its own heading.
   const groups = providers
     .map((p) => ({ p, models: p.models.filter((m) => !q || m.label.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || groupName(p).toLowerCase().includes(q)) }))
-    .filter((g) => g.models.length);
+    .filter((g) => g.models.length)
+    .sort((a, b) => Number(!!a.p.byok) - Number(!!b.p.byok));
+  const bothSources = groups.some((g) => g.p.byok) && groups.some((g) => !g.p.byok);
   const flat = groups.flatMap((g) => g.models.map((m) => ({ provider: g.p.id, model: m.id })));
 
   useEffect(() => {
@@ -109,8 +111,11 @@ export const ModelSelector = ({ providers, value, onChange, disabled, onBrowse }
           )}
           <div className="model_selector__list" role="listbox" aria-label="Model" tabIndex={-1} ref={listRef}
             aria-activedescendant={flat[active] ? `model_opt_${active}` : undefined}>
-            {groups.map(({ p, models }) => (
+            {groups.map(({ p, models }, gi) => (
               <div key={p.id} role="group" aria-label={groupName(p)}>
+                {bothSources && (gi === 0 || !!groups[gi - 1].p.byok !== !!p.byok) && (
+                  <div className="model_selector__source">{p.byok ? "My keys · billed by your provider" : "App · counts toward your plan"}</div>
+                )}
                 <div className="model_selector__group">
                   <span>{groupName(p)}</span>
                   {p.byok && <span className="model_selector__badge">Your key</span>}

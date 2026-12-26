@@ -349,6 +349,25 @@ select.ag_input {
     cursor: default;
 }
 
+/* ── "Runs on": App or My key (shared/ui/runs_on.tsx) ── */
+.runs_on {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* Segmented buttons with an icon before the text. */
+.ag_segmented--icons button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.runs_on__key {
+    max-width: 320px;
+}
+
 /* ── chips ── */
 .ag_chip {
     display: inline-flex;

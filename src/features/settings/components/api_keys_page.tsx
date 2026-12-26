@@ -5,6 +5,7 @@ import {
   COMPATIBLE_PRESETS, KEY_LINKS, MODELS_CHANGED, settingsApi,
   type LLMKey, type LLMKeyInput, type LLMKeyKind,
 } from "@/features/settings/api/settings_api";
+import { ModelSourceSection } from "@/features/settings/components/model_source";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -70,6 +71,8 @@ export const ApiKeysPage = () => {
         </div>
         <Button variant="primary" onClick={() => setEditing("new")}><Plus size={15} /> Add key</Button>
       </header>
+
+      <ModelSourceSection refreshKey={keys} />
 
       <ErrorNote message={error} />
 
@@ -141,7 +144,7 @@ export const ApiKeysPage = () => {
       {deleting && (
         <ConfirmDialog
           title={`Delete "${deleting.label}"?`}
-          message="Chats and agents using its models switch to the server's default model. This can't be undone."
+          message="Chats and agents using its models switch to your default model (another of your keys, if your models come from your own keys). Provider agents on this key stop working until you add it again. This can't be undone."
           confirmLabel="Delete key"
           onConfirm={() => void remove()}
           onCancel={() => setDeleting(null)}

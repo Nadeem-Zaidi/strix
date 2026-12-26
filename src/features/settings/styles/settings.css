@@ -705,3 +705,23 @@
     color: var(--text-pri);
     box-shadow: var(--shadow-xs);
 }
+
+/* ── where models come from (Settings → API keys, first-run dialog) ── */
+.st_source {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.st_source .ag_section__title {
+    margin: 0;
+}
+
+.st_source_actions {
+    display: flex;
+    justify-content: flex-end;
+}

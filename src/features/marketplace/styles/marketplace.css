@@ -1173,3 +1173,40 @@
 .mk_budget__bar span.is_over {
     background: var(--danger);
 }
+
+/* SDK history */
+.mk_history_actions,
+.mk_history_filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mk_history_filters {
+    margin: 4px 0 12px;
+}
+
+.mk_history_actions .ag_input,
+.mk_history_filters .ag_input {
+    width: auto;
+}
+
+.mk_history_filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mk_row_actions {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.mk_row_actions .mk_icon_btn {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    gap: 3px;
+    padding: 0 6px;
+}

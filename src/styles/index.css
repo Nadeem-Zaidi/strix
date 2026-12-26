@@ -39,6 +39,7 @@
 @import "../features/agents/styles/agents.css";
 @import "../features/pipelines/styles/pipelines.css";
 @import "../features/studio/styles/studio.css";
+@import "../features/apps/styles/apps.css";
 @import "../features/automations/styles/automations.css";
 @import "../features/local_knowledge/styles/local_knowledge.css";
 @import "../features/portable/styles/portable.css";

@@ -31,6 +31,24 @@ export type LLMKeyInput = {
   enabled?: boolean;
 };
 
+// Where the user's models come from by default (backend model_registry.ts):
+// the app's plan, marketplace credits, or their own API keys.
+export type ModelSource = "platform" | "credits" | "byok";
+// "preferred": own keys by default, app models still pickable; "only": never app models.
+export type ByokMode = "preferred" | "only";
+export type ModelPreference = {
+  source: ModelSource | null;     // null = not chosen yet
+  byokMode: ByokMode;
+  defaultKeyId: string | null;
+  chosen: boolean;
+  setAt: string | null;
+};
+export type ModelPreferenceView = {
+  preference: ModelPreference;
+  problem: string | null;         // why the chosen default can't be used right now
+  options: { platform: boolean; credits: boolean; keys: { id: string; label: string; kind: LLMKeyKind }[] };
+};
+
 // Long-term memory (backend core/memory). "review" = the assistant's saves
 // wait as suggestions until approved here.
 export type MemoryMode = "auto" | "review" | "off";
@@ -77,7 +95,7 @@ export const KEY_LINKS: Record<"openai" | "anthropic", string> = {
   anthropic: "https://console.anthropic.com/settings/keys",
 };
 
-// Client for /api/llm-keys and /api/admin (backend routes/llm_key_routes.ts, routes/admin_routes.ts).
+// Client for /api/llm-keys, /api/model-preference and /api/admin (backend routes/llm_key_routes.ts, routes/admin_routes.ts).
 class SettingsApi extends BaseApi {
   constructor() {
     super(import.meta.env.VITE_API_URL);
@@ -87,6 +105,11 @@ class SettingsApi extends BaseApi {
   createKey(body: LLMKeyInput) { return this.post<LLMKey>("/llm-keys", body); }
   updateKey(id: string, body: Partial<LLMKeyInput>) { return this.put<LLMKey>(`/llm-keys/${encodeURIComponent(id)}`, body); }
   deleteKey(id: string) { return this.delete<void>(`/llm-keys/${encodeURIComponent(id)}`); }
+
+  modelPreference() { return this.get<ModelPreferenceView>("/model-preference"); }
+  setModelPreference(body: { source: ModelSource; byokMode?: ByokMode; defaultKeyId?: string | null }) {
+    return this.put<ModelPreferenceView>("/model-preference", body);
+  }
 
   memory() { return this.get<MemoryOverview>("/memory"); }
   setMemoryMode(mode: MemoryMode) { return this.put<{ mode: MemoryMode }>("/memory/settings", { mode }); }

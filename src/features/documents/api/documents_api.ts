@@ -1,8 +1,12 @@
 import { BaseApi } from "@/shared/api/base_fetch";
 import { workspaceHeaders } from "@/shared/lib/workspace";
 
-// Word/Excel files the assistant created (backend core/documents).
-export type GeneratedFile = { id: string; kind: "word" | "excel"; filename: string; size: number };
+// Files the assistant created (backend core/documents): Word/Excel it built,
+// or "file" — anything a provider agent saved in its sandbox (download only).
+export type GeneratedFile = { id: string; kind: "word" | "excel" | "file"; filename: string; size: number };
+
+// Only Word and Excel files have an in-app preview.
+export const canPreview = (f: GeneratedFile) => f.kind === "word" || f.kind === "excel";
 
 // What the viewer shows (built by the Python service; see backend documents/preview).
 export type SheetCell = { v?: string; f?: string; u?: 1; a?: "r"; b?: 1; i?: 1; w?: 1; tt?: 1; bg?: string; fg?: string } | null;
@@ -58,7 +62,14 @@ class DocumentsApi extends BaseApi {
 
 export const documentsApi = new DocumentsApi();
 
-export const DOCUMENT_TOOLS = new Set(["create_word_document", "create_excel_file"]);
+// A provider agent's sandbox file (backend native_agent_service AGENT_FILE_TOOL).
+export const AGENT_FILE_TOOL = "agent_file";
+export const DOCUMENT_TOOLS = new Set(["create_word_document", "create_excel_file", AGENT_FILE_TOOL]);
+
+// The "Creating…" card shown while a tool builds its file; null when the tool
+// has no build step to wait for (an agent's file arrives already made).
+export const pendingKindFor = (tool: string): "word" | "excel" | null =>
+  tool === "create_word_document" ? "word" : tool === "create_excel_file" ? "excel" : null;
 
 type Json = Record<string, unknown>;
 const parse = (raw: unknown): Json | null => {
